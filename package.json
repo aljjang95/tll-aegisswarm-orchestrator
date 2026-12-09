@@ -1,0 +1,11 @@
+{
+  "name": "tll-aegisswarm-orchestrator",
+  "version": "1.0.0",
+  "description": "Deterministic Multi-Agent Orchestration, Tool-Augmented Critic Self-Healing & FinOps Circuit-Breaker Runtime",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/aegisswarm-engine.js",
+  "scripts": {
+    "test": "node --test test/aegisswarm.test.mjs"
+  }
+}

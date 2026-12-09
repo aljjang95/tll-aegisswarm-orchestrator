@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisSwarm — Autonomous Multi-Agent DAG, Critic Self-Healing &amp; FinOps Runtime</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body { background: #070b14; color: #e2e8f0; font-family: 'Inter', -apple-system, sans-serif; }
+    .panel { background: #0f172a; border: 1px solid #1e293b; border-radius: 16px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-600 text-white">Zyrelyx Global AI Hackathon</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-teal-300 mono">4-Agent DAG + Critic Self-Heal</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">AegisSwarm: Production Multi-Agent Orchestrator</h1>
+        <p class="text-sm text-slate-400 mt-1">Planner &rarr; Tool Executor &rarr; 92pt Deterministic Critic Self-Repair &rarr; FinOps Circuit-Breaker &amp; Episodic Memory</p>
+      </div>
+      <a href="https://github.com/aljjang95/tll-aegisswarm-orchestrator" target="_blank" rel="noopener" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">GitHub Repo (MIT)</a>
+    </header>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5 panel p-5 space-y-4">
+        <h2 class="text-base font-extrabold text-white">1. Orchestration Controls &amp; Fault Injection</h2>
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1">Autonomous SaaS Workflow Scenario</label>
+            <select id="selScenario" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="saas_churn_rescue">B2B SaaS SLA Breach &amp; Churn Rescue</option>
+              <option value="supply_chain_qc">Supply-Chain COA Spec Verification &amp; Quarantine</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Workflow FinOps USD Hard Cap ($<span id="lblCap" class="mono text-teal-300">0.100</span>)</label>
+            <input id="rngCap" type="range" min="25" max="150" value="100" class="w-full" />
+          </div>
+          <label class="flex items-center gap-2 bg-rose-950/40 border border-rose-800/70 p-3 rounded-xl text-rose-200 font-semibold">
+            <input id="chkFault" type="checkbox" checked />
+            Inject Step-2 Tool Hallucination &amp; Secret Leak (Test Critic Self-Heal)
+          </label>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btnRun" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider">Execute 4-Agent Swarm</button>
+          <button id="btnTight" class="px-3 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">Test Circuit Break ($0.03)</button>
+        </div>
+
+        <div id="kpiGrid" class="grid grid-cols-3 gap-2 pt-2 text-center"></div>
+
+        <div class="space-y-1.5 pt-2">
+          <div class="text-[11px] font-bold uppercase text-slate-400">Episodic State Memory Ledger</div>
+          <div id="memList" class="space-y-1.5 max-h-48 overflow-auto text-[11px] mono"></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 panel p-5 space-y-4 flex flex-col">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-white">2. Live Multi-Agent DAG Execution Trace</h2>
+          <span id="statusBadge" class="px-2.5 py-1 rounded text-xs font-bold bg-emerald-900/70 text-emerald-300 mono">READY</span>
+        </div>
+        <div id="stepCards" class="space-y-2.5 text-xs"></div>
+        <div class="flex-1 flex flex-col space-y-1">
+          <span class="text-[11px] font-bold uppercase text-slate-400">Structured Telemetry JSON</span>
+          <pre id="jsonOut" class="flex-1 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] mono text-sky-300 overflow-auto max-h-64"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { AegisSwarmRuntime } from './src/aegisswarm-engine.js';
+
+    const rt = new AegisSwarmRuntime({ budgetCapUsd: 0.10, passThreshold: 92 });
+    const rngCap = document.getElementById('rngCap');
+    const lblCap = document.getElementById('lblCap');
+
+    rngCap.addEventListener('input', () => {
+      const v = (Number(rngCap.value) / 1000).toFixed(3);
+      lblCap.textContent = v;
+      rt.budgetCapUsd = Number(v);
+    });
+
+    function executeSwarm() {
+      rt.budgetCapUsd = Number(rngCap.value) / 1000;
+      const res = rt.runWorkflow({
+        scenarioKey: document.getElementById('selScenario').value,
+        injectHallucination: document.getElementById('chkFault').checked
+      });
+
+      const ok = res.status === 'COMPLETED_VERIFIED';
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = res.status;
+      badge.className = ok
+        ? 'px-2.5 py-1 rounded text-xs font-bold bg-emerald-900/70 text-emerald-300 mono'
+        : 'px-2.5 py-1 rounded text-xs font-bold bg-amber-900/80 text-amber-200 mono';
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">TOTAL SPENT</div><div class="text-sm font-extrabold text-teal-300 mono">$${res.totalSpentUsd.toFixed(4)}</div></div>
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">SELF-HEALED</div><div class="text-sm font-extrabold text-violet-300 mono">${res.selfHealedSteps} step(s)</div></div>
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] text-slate-400">DAG CALLS</div><div class="text-sm font-extrabold text-white mono">${res.stepsExecuted}</div></div>
+      `;
+
+      document.getElementById('stepCards').innerHTML = res.trace.map(t => {
+        const border = t.finopsAction === 'CIRCUIT_BREAK' ? 'border-amber-600 bg-amber-950/30'
+          : (t.criticPassed ? 'border-emerald-800/80 bg-slate-950' : 'border-rose-700 bg-rose-950/30');
+        return `<div class="p-3 rounded-xl border ${border} flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-white mono">${t.stepId} (attempt #${t.attempt})</span>
+            <span class="ml-2 text-slate-400 mono">tool=${t.tool}</span>
+          </div>
+          <div class="mono text-[11px]">
+            ${t.finopsAction === 'CIRCUIT_BREAK'
+              ? '<span class="text-amber-300 font-bold">FINOPS CIRCUIT BREAKER HALT</span>'
+              : `<span class="${t.criticPassed ? 'text-emerald-400' : 'text-rose-400'} font-bold">Critic: ${t.criticScore}/100</span> • <span class="text-sky-300">${t.tier} ($${t.costUsd})</span>`
+            }
+          </div>
+          ${t.issues?.length ? `<div class="w-full text-[11px] text-rose-300 mono">Intercepted &amp; Repaired: ${t.issues.join(', ')}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      document.getElementById('memList').innerHTML = rt.episodicMemory.slice().reverse().map(m =>
+        `<div class="p-2 rounded bg-slate-950 border border-slate-800 flex justify-between"><span>${m.runId} • ${m.status}</span><span class="text-teal-300">$${m.totalSpentUsd}</span></div>`
+      ).join('');
+
+      document.getElementById('jsonOut').textContent = JSON.stringify(res, null, 2);
+    }
+
+    document.getElementById('btnRun').addEventListener('click', executeSwarm);
+    document.getElementById('btnTight').addEventListener('click', () => {
+      rngCap.value = 30;
+      lblCap.textContent = '0.030';
+      executeSwarm();
+    });
+
+    executeSwarm();
+  </script>
+</body>
+</html>
